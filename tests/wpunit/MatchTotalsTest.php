@@ -119,6 +119,93 @@ class MatchTotalsTest extends WPCMcricketTestCase {
 		$this->assertSame( array(), $this->errors );
 	}
 
+	/**
+	 * Only results count, as in core's own head to head.
+	 *
+	 * @dataProvider matches_without_a_result
+	 */
+	public function test_head_to_head_skips_matches_without_a_result( array $meta ) {
+		$skipped = $this->saved_match( 'home', array( '0', '0', '0', '0' ), array( '0', '0', '0', '0' ) );
+		foreach ( $meta as $key => $value ) {
+			update_post_meta( $skipped, $key, $value );
+		}
+		$win = $this->saved_match( 'home', array( '200', '12', '7', '50' ), array( '150', '9', '10', '50' ) );
+
+		$this->assertSame(
+			array(
+				'total'  => 1,
+				'wins'   => 1,
+				'draws'  => 0,
+				'losses' => 0,
+			),
+			$this->head_to_head( array( $skipped, $win ) )
+		);
+		$this->assertSame( array(), $this->errors );
+	}
+
+	/**
+	 * The flags as core's edit screen and quick edit store them.
+	 */
+	public function matches_without_a_result() {
+		return array(
+			'fixture'                     => array( array( 'wpcm_played' => '' ) ),
+			'postponed'                   => array(
+				array(
+					'wpcm_played'     => '',
+					'_wpcm_postponed' => '1',
+					'_wpcm_walkover'  => '',
+				),
+			),
+			'postponed, marked as played' => array(
+				array(
+					'_wpcm_postponed' => '1',
+					'_wpcm_walkover'  => '',
+				),
+			),
+			'home walkover'               => array(
+				array(
+					'_wpcm_postponed' => '1',
+					'_wpcm_walkover'  => 'home_win',
+				),
+			),
+			'away walkover'               => array(
+				array(
+					'_wpcm_postponed' => '1',
+					'_wpcm_walkover'  => 'away_win',
+				),
+			),
+		);
+	}
+
+	/**
+	 * A fixture that was never saved on the edit screen has none of the flags.
+	 */
+	public function test_head_to_head_with_only_a_fixture() {
+		$this->assertSame(
+			array(
+				'total'  => 0,
+				'wins'   => 0,
+				'draws'  => 0,
+				'losses' => 0,
+			),
+			$this->head_to_head( array( $this->match( 'home' ) ) )
+		);
+	}
+
+	/**
+	 * The edit screen stores the unticked flags as empty strings.
+	 */
+	public function test_head_to_head_counts_a_real_draw() {
+		$match_id = $this->saved_match( 'away', array( '150', '9', '7', '50' ), array( '150', '9', '10', '50' ) );
+		update_post_meta( $match_id, '_wpcm_postponed', '' );
+		update_post_meta( $match_id, '_wpcm_walkover', '' );
+
+		$outcome = $this->head_to_head( array( $match_id ) );
+
+		$this->assertSame( 1, $outcome['total'] );
+		$this->assertSame( 1, $outcome['draws'] );
+	}
+
 	public function sides() {
 		return array(
 			'home' => array( 'home' ),
