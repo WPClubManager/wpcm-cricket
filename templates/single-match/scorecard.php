@@ -85,6 +85,7 @@ if ( $played && $players ) {
 							'value'         => $value,
 							'section_stats' => $batting_stats,
 							'format'        => 'batting',
+							'count'         => $count,
 						) );
 					}
 					?>
@@ -92,7 +93,7 @@ if ( $played && $players ) {
 				</tbody>
 				<tfoot>
 					<tr>
-						<td colspan="2" style="text-align:right">
+						<td colspan="<?php echo get_option( 'wpcm_lineup_show_shirt_numbers' ) === 'yes' ? 3 : 2; ?>" style="text-align:right">
 							<?php _e( 'Extras:', 'wpcm_cricket' ); ?>
 						</td>
 						<td colspan="6">&nbsp;</td>
@@ -101,7 +102,7 @@ if ( $played && $players ) {
 						</td>
 					</tr>
 					<tr>
-						<td colspan="2" style="text-align:right">
+						<td colspan="<?php echo get_option( 'wpcm_lineup_show_shirt_numbers' ) === 'yes' ? 3 : 2; ?>" style="text-align:right">
 							<?php _e( 'Total:', 'wpcm_cricket' ); ?>
 						</td>
 						<td colspan="6" style="font-weight:normal">
@@ -156,13 +157,14 @@ if ( $played && $players ) {
 					foreach ( $players['lineup'] as $key => $value ) {
 						++$count;
 
-						if ( $value['balls_bowled'] >= '1' ) {
+						if ( isset( $value['balls_bowled'] ) && $value['balls_bowled'] >= '1' ) {
 
 							wpclubmanager_get_template( 'single-match/lineup-row-cricket.php', array(
 								'key'           => $key,
 								'value'         => $value,
 								'section_stats' => $bowling_stats,
 								'format'        => 'bowling',
+								'count'         => $count,
 							) );
 						}
 					}
