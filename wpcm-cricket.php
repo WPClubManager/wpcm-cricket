@@ -270,6 +270,24 @@ if ( in_array( 'wp-club-manager/wpclubmanager.php', apply_filters( 'active_plugi
 		return (int) ( $balls / 6 ) + .1 * ( $balls % 6 );
 	}
 
+	/**
+	 * Get one side's runs, extras, wickets or overs in a match, as typed on the match edit screen.
+	 *
+	 * Imported matches and new fixtures have no totals stored, and a cleared field is stored blank.
+	 *
+	 * @param int    $match_id Match ID.
+	 * @param string $total    'runs', 'extras', 'wickets' or 'overs'.
+	 * @param string $side     'home' or 'away'.
+	 * @return string The total, or '0' when it is missing or blank.
+	 */
+	function wpcm_cricket_match_total( $match_id, $total, $side ) {
+
+		$totals = (array) maybe_unserialize( get_post_meta( $match_id, '_wpcm_match_' . $total, true ) );
+		$value  = isset( $totals[ $side ] ) ? (string) $totals[ $side ] : '';
+
+		return '' === $value ? '0' : $value;
+	}
+
 	function wpcm_cricket_head_to_head_count( $outcome, $matches ) {
 
 		$club   = get_default_club();
@@ -280,10 +298,8 @@ if ( in_array( 'wp-club-manager/wpclubmanager.php', apply_filters( 'active_plugi
 		foreach ( $matches as $match ) {
 			++$count;
 			$home_club  = get_post_meta( $match->ID, 'wpcm_home_club', true );
-			$runs       = maybe_unserialize( get_post_meta( $match->ID, '_wpcm_match_runs', true ) );
-			$extras     = maybe_unserialize( get_post_meta( $match->ID, '_wpcm_match_extras', true ) );
-			$home_goals = $runs['home'] + $extras['home'];
-			$away_goals = $runs['away'] + $extras['away'];
+			$home_goals = (float) wpcm_cricket_match_total( $match->ID, 'runs', 'home' ) + (float) wpcm_cricket_match_total( $match->ID, 'extras', 'home' );
+			$away_goals = (float) wpcm_cricket_match_total( $match->ID, 'runs', 'away' ) + (float) wpcm_cricket_match_total( $match->ID, 'extras', 'away' );
 
 			if ( $home_goals == $away_goals ) {
 				++$draws;
