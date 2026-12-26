@@ -15,6 +15,13 @@ class ScorecardColumnsTest extends WPCMcricketTestCase {
 	 */
 	private $errors = array();
 
+	/**
+	 * The last scorecard rendered.
+	 *
+	 * @var string
+	 */
+	private $html = '';
+
 	public function _setUp() {
 		parent::_setUp();
 
@@ -178,6 +185,63 @@ class ScorecardColumnsTest extends WPCMcricketTestCase {
 	}
 
 	/**
+	 * @dataProvider batting_stat_settings
+	 */
+	public function test_batting_footer_fits_the_batting_stats_that_are_on( array $stats, $shirt_numbers ) {
+		update_option( 'wpcm_lineup_show_shirt_numbers', $shirt_numbers );
+		foreach ( array( 'innings', 'runs', 'balls', 'fours', 'sixes', 'catches', 'stumpings' ) as $stat ) {
+			update_option( 'wpcm_show_stats_' . $stat, 'yes' );
+			update_option( 'wpcm_match_show_stats_' . $stat, in_array( $stat, $stats, true ) ? 'yes' : 'no' );
+		}
+
+		$xpath   = $this->render( array( $this->edit_screen_stats() ) );
+		$columns = $xpath->query( self::BATTING . '/thead/tr/th' )->length;
+
+		foreach ( array( 1, 2 ) as $row ) {
+			$cells = self::BATTING . "/tfoot/tr[$row]/td";
+			$this->assertSame( 3, $xpath->query( $cells )->length );
+			$this->assertSame( 0, $xpath->query( $cells . '[@colspan < 1]' )->length );
+			$this->assertSame( (float) $columns, $xpath->evaluate( "sum({$cells}/@colspan)" ) );
+			$this->assertSame( '1', $xpath->evaluate( "string({$cells}[3]/@colspan)" ) );
+		}
+	}
+
+	public function batting_stat_settings() {
+		$all = array( 'innings', 'runs', 'balls', 'fours', 'sixes', 'catches', 'stumpings' );
+
+		return array(
+			'all seven'                => array( $all, 'no' ),
+			'all seven, shirt numbers' => array( $all, 'yes' ),
+			'two'                      => array( array( 'runs', 'balls' ), 'no' ),
+			'one, shirt numbers'       => array( array( 'runs' ), 'yes' ),
+			'none'                     => array( array(), 'no' ),
+			'none, shirt numbers'      => array( array(), 'yes' ),
+		);
+	}
+
+	public function test_batting_footer_cells_are_closed() {
+		$this->render( array( $this->edit_screen_stats() ) );
+
+		preg_match( '#<tfoot>.*</tfoot>#s', $this->html, $footer );
+
+		$this->assertSame( 6, substr_count( $footer[0], '<td' ) );
+		$this->assertSame( 6, substr_count( $footer[0], '</td>' ) );
+	}
+
+	public function test_batting_footer_is_translated() {
+		$translate = function ( $translation, $text, $domain ) {
+			return 'wpcm-cricket' === $domain ? 'xx ' . $text : $translation;
+		};
+		add_filter( 'gettext', $translate, 10, 3 );
+		$xpath = $this->render( array( $this->edit_screen_stats() ) );
+		remove_filter( 'gettext', $translate, 10 );
+
+		$this->assertSame( 'xx Extras:', $this->footer_cell( $xpath, 1, 1 ) );
+		$this->assertSame( 'xx Total:', $this->footer_cell( $xpath, 2, 1 ) );
+		$this->assertSame( 'xx for 0 wickets xx 0 overs', $this->footer_cell( $xpath, 2, 2 ) );
+	}
+
+	/**
 	 * A theme's own copy of scorecard.php has the heading, but doesn't pass the count.
 	 */
 	public function test_row_keeps_its_columns_when_the_theme_passes_no_count() {
@@ -262,7 +326,16 @@ class ScorecardColumnsTest extends WPCMcricketTestCase {
 
 		$GLOBALS['post'] = get_post( $match_id );
 
-		return $this->xpath( $this->capture( 'wpcm_cricket_scoreboard' ) );
+		$this->html = $this->capture( 'wpcm_cricket_scoreboard' );
+
+		return $this->xpath( $this->html );
+	}
+
+	/**
+	 * The text of a batting footer cell, with whitespace collapsed.
+	 */
+	private function footer_cell( DOMXPath $xpath, $row, $cell ) {
+		return $xpath->evaluate( 'normalize-space(' . self::BATTING . "/tfoot/tr[$row]/td[$cell])" );
 	}
 
 	/**
