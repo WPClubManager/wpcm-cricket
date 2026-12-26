@@ -296,6 +296,14 @@ if ( in_array( 'wp-club-manager/wpclubmanager.php', apply_filters( 'active_plugi
 		$draws  = 0;
 		$count  = 0;
 		foreach ( $matches as $match ) {
+			// This replaces core's count, so skip the matches core skips.
+			if ( ! get_post_meta( $match->ID, 'wpcm_played', true ) ) {
+				continue;
+			}
+			if ( get_post_meta( $match->ID, '_wpcm_postponed', true ) === '1' || get_post_meta( $match->ID, '_wpcm_walkover', true ) !== '' ) {
+				continue;
+			}
+
 			++$count;
 			$home_club  = get_post_meta( $match->ID, 'wpcm_home_club', true );
 			$home_goals = (float) wpcm_cricket_match_total( $match->ID, 'runs', 'home' ) + (float) wpcm_cricket_match_total( $match->ID, 'extras', 'home' );
