@@ -84,7 +84,7 @@ global $post; ?>
 		<?php
 	} else {
 		?>
-		<td><?php echo ( $value['runs_against'] > 0 && ! empty( $value['balls_bowled'] ) ? round( $value['runs_against'] / balls_to_overs( $value['balls_bowled'] ), 1 ) : '0.0' ); ?></td>
+		<td><?php echo ( $value['runs_against'] > 0 && ! empty( $value['balls_bowled'] ) ? round( $value['runs_against'] * 6 / $value['balls_bowled'], 1 ) : '0.0' ); ?></td>
 		<?php
 	}
 	?>
