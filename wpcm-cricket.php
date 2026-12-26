@@ -295,7 +295,21 @@ if ( in_array( 'wp-club-manager/wpclubmanager.php', apply_filters( 'active_plugi
 		$losses = 0;
 		$draws  = 0;
 		$count  = 0;
+
+		// The dashboard in core 2.4.2 and older divides by the total, so it can't be 0 there.
+		$skip_without_result = version_compare( WPCM()->version, '2.4.3', '>=' );
+
 		foreach ( $matches as $match ) {
+			if ( $skip_without_result ) {
+				if ( ! get_post_meta( $match->ID, 'wpcm_played', true ) ) {
+					continue;
+				}
+				// A walkover only applies while the match is postponed, but stays stored after that.
+				if ( get_post_meta( $match->ID, '_wpcm_postponed', true ) === '1' ) {
+					continue;
+				}
+			}
+
 			++$count;
 			$home_club  = get_post_meta( $match->ID, 'wpcm_home_club', true );
 			$home_goals = (float) wpcm_cricket_match_total( $match->ID, 'runs', 'home' ) + (float) wpcm_cricket_match_total( $match->ID, 'extras', 'home' );
