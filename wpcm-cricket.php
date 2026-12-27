@@ -213,6 +213,9 @@ if ( in_array( 'wp-club-manager/wpclubmanager.php', apply_filters( 'active_plugi
 		global $post;
 
 		$toss = get_post_meta( $post->ID, '_wpcm_cricket_match_toss', true );
+		if ( ! in_array( $toss, array( 'home', 'away' ), true ) ) {
+			return;
+		}
 		?>
 
 		<div class="wpcm-match-referee">

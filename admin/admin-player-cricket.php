@@ -71,6 +71,7 @@ function wpcm_match_details_toss( $post ) {
 		'id'      => '_wpcm_cricket_match_toss',
 		'label'   => __( 'Toss', 'wpcm-cricket' ),
 		'options' => array(
+			''     => __( 'Not recorded', 'wpcm-cricket' ),
 			'home' => __( 'Home team win toss', 'wpcm-cricket' ),
 			'away' => __( 'Away team win toss', 'wpcm-cricket' ),
 		),
@@ -83,6 +84,8 @@ function wpcm_match_details_toss_save( $post_id ) {
 		$toss = sanitize_key( wp_unslash( $_POST['_wpcm_cricket_match_toss'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( in_array( $toss, array( 'home', 'away' ), true ) ) {
 			update_post_meta( $post_id, '_wpcm_cricket_match_toss', $toss );
+		} elseif ( '' === $_POST['_wpcm_cricket_match_toss'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			delete_post_meta( $post_id, '_wpcm_cricket_match_toss' );
 		}
 	}
 }
