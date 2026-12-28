@@ -14,6 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 global $post; ?>
 
 <tr>
+	<?php if ( get_option( 'wpcm_lineup_show_shirt_numbers' ) === 'yes' ) { ?>
+		<th class="shirt-number"><?php echo isset( $count ) ? esc_html( $count ) : ''; ?></th>
+	<?php } ?>
+
 	<th class="name">
 		<div>
 			<?php
@@ -56,35 +60,29 @@ global $post; ?>
 		<?php
 	}
 
-	foreach ( $value as $key => $stat ) {
+	// Same statistics and order as the headings in scorecard.php, whatever is stored for the player.
+	foreach ( array_keys( $section_stats ) as $stat_key ) {
 
-		if ( $stat == '0' || $stat == null ) {
-			$stat = '0';
-		}
-		if ( array_key_exists( $key, $section_stats ) ) {
-			if ( ! in_array( $key, wpcm_exclude_keys() ) && get_option( 'wpcm_show_stats_' . $key ) == 'yes' && get_option( 'wpcm_match_show_stats_' . $key ) == 'yes' ) {
+		if ( ! in_array( $stat_key, wpcm_exclude_keys(), true ) && get_option( 'wpcm_show_stats_' . $stat_key ) === 'yes' && get_option( 'wpcm_match_show_stats_' . $stat_key ) === 'yes' ) {
+			$stat = ! empty( $value[ $stat_key ] ) ? $value[ $stat_key ] : '0';
 
-				if ( $key == 'balls_bowled' ) {
-					?>
-
-					<td class="stats <?php echo $key; ?>"><?php echo balls_to_overs( $stat ); ?></td>
-				
-				<?php } else { ?>
-
-					<td class="stats <?php echo $key; ?>"><?php echo $stat; ?></td>
-				
-					<?php
-				}
+			if ( $stat_key === 'balls_bowled' ) {
+				$stat = balls_to_overs( $stat );
 			}
+			?>
+
+			<td class="stats <?php echo esc_attr( $stat_key ); ?>"><?php echo esc_html( $stat ); ?></td>
+
+			<?php
 		}
 	}
 	if ( $format == 'batting' ) {
 		?>
-		<td><?php echo ( $value['runs'] > 0 && ! empty( $value['balls'] ) ? round( $value['runs'] * 100 / $value['balls'], 1 ) : '0.0' ); ?></td>
+		<td><?php echo ( ! empty( $value['runs'] ) && $value['runs'] > 0 && ! empty( $value['balls'] ) ? round( $value['runs'] * 100 / $value['balls'], 1 ) : '0.0' ); ?></td>
 		<?php
 	} else {
 		?>
-		<td><?php echo ( $value['runs_against'] > 0 && ! empty( $value['balls_bowled'] ) ? round( $value['runs_against'] / balls_to_overs( $value['balls_bowled'] ), 1 ) : '0.0' ); ?></td>
+		<td><?php echo ( ! empty( $value['runs_against'] ) && $value['runs_against'] > 0 && ! empty( $value['balls_bowled'] ) ? round( $value['runs_against'] * 6 / $value['balls_bowled'], 1 ) : '0.0' ); ?></td>
 		<?php
 	}
 	?>

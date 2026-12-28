@@ -3,8 +3,8 @@ Contributors: wpclubmanager, leonterry
 Tags: club management, cricket club, cricket team
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=ZGGZXX2EQTZ9E
 Requires at least: 4.2
-Tested up to: 6.7
-Stable Tag: 1.1.5
+Tested up to: 7.2
+Stable Tag: 1.1.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,6 +58,18 @@ No. You must first install and activate the free [WP Club Manager](http://wordpr
 2. Player batting and bowling styles
 
 == Changelog ==
+
+= 1.1.6 - 2026-12-28 =
+
+* Fix: Bowling economy too high on the match scorecard for bowlers with a part over
+* Fix: Scorecard figures appearing under the wrong headings when a stat is missing or shirt numbers are shown
+* Fix: Match page crash on PHP 8 when run totals are missing or blank
+* Fix: Extras and Total rows out of line on the batting scorecard
+* Fix: Extras and Total labels on the scorecard not being translated
+* Fix: Head to head counting fixtures, postponed matches and walkovers (needs WP Club Manager 2.5.0 or later)
+* Fix: Match page showing a toss winner when no toss was recorded
+* Fix: Player page showing codes instead of names for batting and bowling styles
+* Fix: Medium fast bowling styles not saving on the player edit screen
 
 = 1.1.5 - 25th May 2026 =
 

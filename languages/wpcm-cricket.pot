@@ -100,6 +100,10 @@ msgstr ""
 msgid "Toss"
 msgstr ""
 
+#: admin/admin-player-cricket.php:54
+msgid "Not recorded"
+msgstr ""
+
 #: admin/admin-player-cricket.php:65 wpcm-cricket.php:217
 msgid "Home team win toss"
 msgstr ""
