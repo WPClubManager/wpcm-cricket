@@ -347,8 +347,8 @@ if ( in_array( 'wp-club-manager/wpclubmanager.php', apply_filters( 'active_plugi
 		$draws  = 0;
 		$count  = 0;
 
-		// The dashboard in core 2.4.2 and older divides by the total, so it can't be 0 there.
-		$skip_without_result = version_compare( WPCM()->version, '2.4.3', '>=' );
+		// The dashboard before core 2.5.0 divides by the total, so it can't be 0 there.
+		$skip_without_result = version_compare( WPCM()->version, '2.5.0', '>=' );
 
 		foreach ( $matches as $match ) {
 			if ( $skip_without_result ) {
