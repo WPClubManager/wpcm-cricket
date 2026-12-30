@@ -147,8 +147,57 @@ class PlayerStylesTest extends WPCMcricketTestCase {
 	}
 
 	/**
-	 * Every choice on the edit screen has to save, stay selected and, apart from None, show the same name
-	 * on the player page.
+	 * Opening a player and clicking Update posts whatever the browser has selected in each dropdown.
+	 */
+	public function test_updating_a_player_without_a_batting_style_does_not_give_them_one() {
+		$this->save_edit_screen( array(
+			'wpcm_number' => '7',
+			self::BATTING => $this->submitted_value( self::BATTING ),
+			self::BOWLING => $this->submitted_value( self::BOWLING ),
+		) );
+
+		$this->assertSame( '7', get_post_meta( $this->player_id, 'wpcm_number', true ) );
+		$this->assertFalse( metadata_exists( 'post', $this->player_id, self::BATTING ) );
+		$this->assertSame( array(), $this->player_page_rows() );
+	}
+
+	/**
+	 * @dataProvider batting_styles
+	 */
+	public function test_updating_a_player_keeps_their_batting_style( $code ) {
+		update_post_meta( $this->player_id, self::BATTING, $code );
+
+		$this->save_edit_screen( array( self::BATTING => $this->submitted_value( self::BATTING ) ) );
+
+		$this->assertSame( $code, get_post_meta( $this->player_id, self::BATTING, true ) );
+	}
+
+	public function test_batting_style_can_be_cleared() {
+		$this->save_edit_screen( array(
+			self::BATTING => 'left-hand',
+			self::BOWLING => 'lmf',
+		) );
+		$this->save_edit_screen( array(
+			self::BATTING => '',
+			self::BOWLING => 'lmf',
+		) );
+
+		$this->assertFalse( metadata_exists( 'post', $this->player_id, self::BATTING ) );
+		$this->assertSame( array( 'Bowling Style' => 'Left-arm medium fast' ), $this->player_page_rows() );
+	}
+
+	public function test_only_batting_style_offers_not_recorded() {
+		$batting = $this->dropdown( self::BATTING );
+
+		$this->assertSame( array( '', 'right-hand', 'left-hand' ), array_keys( $batting['options'] ) );
+		$this->assertSame( 'Not recorded', $batting['options'][''] );
+		$this->assertSame( '', $batting['selected'] );
+		$this->assertArrayNotHasKey( '', $this->dropdown( self::BOWLING )['options'] );
+	}
+
+	/**
+	 * Every choice on the edit screen has to save and stay selected. The player page shows the same name,
+	 * apart from Not recorded and None, which it leaves out.
 	 */
 	public function test_every_dropdown_choice_saves_and_matches_the_player_page() {
 		$rows = array(
@@ -166,7 +215,7 @@ class PlayerStylesTest extends WPCMcricketTestCase {
 				$this->assertSame( $code, $this->dropdown( $key )['selected'] );
 
 				$shown = $this->player_page_rows();
-				$this->assertSame( 'none' === $code ? null : $name, isset( $shown[ $heading ] ) ? $shown[ $heading ] : null );
+				$this->assertSame( in_array( $code, array( '', 'none' ), true ) ? null : $name, isset( $shown[ $heading ] ) ? $shown[ $heading ] : null );
 			}
 		}
 	}
@@ -186,8 +235,8 @@ class PlayerStylesTest extends WPCMcricketTestCase {
 
 	public function requests_that_keep_the_styles() {
 		$requests = array( 'fields missing' => array( array() ) );
+		$requests['empty bowling style'] = array( array( self::BOWLING => '' ) );
 		foreach ( array(
-			'empty'         => '',
 			'unknown value' => 'underarm',
 			'array'         => array( 'rm' ),
 		) as $name => $value ) {
@@ -259,6 +308,15 @@ class PlayerStylesTest extends WPCMcricketTestCase {
 			'options'  => $options,
 			'selected' => $selected,
 		);
+	}
+
+	/**
+	 * What a browser posts for a dropdown nobody touched: the selected option, or else the first one.
+	 */
+	private function submitted_value( $key ) {
+		$dropdown = $this->dropdown( $key );
+
+		return null === $dropdown['selected'] ? (string) array_key_first( $dropdown['options'] ) : $dropdown['selected'];
 	}
 
 	private function parse( $html ) {
