@@ -19,7 +19,7 @@ function wpcm_cricket_player( $post ) {
 	wpclubmanager_wp_select( array(
 		'id'      => '_wpcm_cricket_batting',
 		'label'   => __( 'Batting Style', 'wpcm-cricket' ),
-		'options' => wpcm_cricket_batting_styles(),
+		'options' => array( '' => __( 'Not recorded', 'wpcm-cricket' ) ) + wpcm_cricket_batting_styles(),
 	) );
 
 	wpclubmanager_wp_select( array(
@@ -41,6 +41,8 @@ function wpcm_cricket_save_player( $post_id ) {
 		$batting = sanitize_key( wp_unslash( $_POST['_wpcm_cricket_batting'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( array_key_exists( $batting, wpcm_cricket_batting_styles() ) ) {
 			update_post_meta( $post_id, '_wpcm_cricket_batting', $batting );
+		} elseif ( '' === $_POST['_wpcm_cricket_batting'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			delete_post_meta( $post_id, '_wpcm_cricket_batting' );
 		}
 	}
 }
