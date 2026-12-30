@@ -37,7 +37,7 @@ class MatchTotalsTest extends WPCMcricketTestCase {
 		parent::_setUp();
 
 		$this->core_version = WPCM()->version;
-		WPCM()->version     = '2.4.3';
+		WPCM()->version     = '2.5.0';
 		update_option( 'wpcm_sport', 'cricket' );
 		$this->club_id     = self::factory()->post->create( array( 'post_type' => 'wpcm_club' ) );
 		$this->opponent_id = self::factory()->post->create( array( 'post_type' => 'wpcm_club' ) );
@@ -241,10 +241,12 @@ class MatchTotalsTest extends WPCMcricketTestCase {
 	}
 
 	/**
-	 * The dashboard in core 2.4.2 and older divides by the total, so it can't be 0.
+	 * The dashboard before core 2.5.0 divides by the total, so it can't be 0.
+	 *
+	 * @dataProvider core_versions_that_divide_by_the_total
 	 */
-	public function test_head_to_head_total_is_not_zero_on_older_core() {
-		WPCM()->version = '2.4.2';
+	public function test_head_to_head_total_is_not_zero_on_older_core( $version ) {
+		WPCM()->version = $version;
 		$match_id       = $this->saved_match( 'home', array( '0', '0', '0', '0' ), array( '0', '0', '0', '0' ) );
 		update_post_meta( $match_id, '_wpcm_postponed', '1' );
 		update_post_meta( $match_id, '_wpcm_walkover', 'home_win' );
@@ -257,6 +259,17 @@ class MatchTotalsTest extends WPCMcricketTestCase {
 				'losses' => 0,
 			),
 			$this->head_to_head( array( $match_id ) )
+		);
+	}
+
+	/**
+	 * 2.4.2 is the last release without the dashboard fix. 2.4.3 was never released, so a build
+	 * with that version can't be relied on to have it.
+	 */
+	public function core_versions_that_divide_by_the_total() {
+		return array(
+			'2.4.2' => array( '2.4.2' ),
+			'2.4.3' => array( '2.4.3' ),
 		);
 	}
 
